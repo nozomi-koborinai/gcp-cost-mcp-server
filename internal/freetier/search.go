@@ -69,7 +69,7 @@ func (c *DuckDuckGoClient) Search(ctx context.Context, query string, limit int) 
 		// If API fails, return constructed URLs as fallback
 		return c.constructFallbackResults(query, limit), nil
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
 		return c.constructFallbackResults(query, limit), nil
