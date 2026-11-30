@@ -47,7 +47,7 @@ func (c *GCPDocScraperClient) FetchAsText(ctx context.Context, url string) (stri
 	if err != nil {
 		return "", fmt.Errorf("failed to fetch page: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("page returned status %d", resp.StatusCode)
@@ -172,7 +172,7 @@ func (c *GCPDocScraperClient) ExtractPricingSection(content string) string {
 	contentLower := strings.ToLower(content)
 
 	// Find the start of pricing-related content
-	var startIdx int = -1
+	startIdx := -1
 	for _, marker := range sectionMarkers {
 		idx := strings.Index(contentLower, marker)
 		if idx != -1 && (startIdx == -1 || idx < startIdx) {
